@@ -1,0 +1,887 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>AI Governance Workshop Canvas</title>
+
+<style>
+/* Layout: one working sheet for one table. Promise banner, sticky step bar with clock and status, five stacked step cards. */
+:root {
+  --bg: #F5F2F8; --surface: #FFFFFF; --surface-2: #F3EFF7; --fg: #1F1430; --muted: #5F5470; --line: #DCD4E6;
+  --accent: #45265B; --accent-ink: #FFFFFF; --accent-soft: #EDE7F5; --violet: #7B62CE; --mint: #80CCC0;
+  --good: #2C7A4B; --good-soft: #DDF0E4; --warn: #9A6200; --warn-soft: #FBEBC8; --bad: #B0342B; --bad-soft: #F8DDD9;
+  --focus: #7B62CE;
+  --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1B1026; --surface: #261833; --surface-2: #2F1F3E; --fg: #F2EDF7; --muted: #B7AAC7; --line: #45335A;
+    --accent: #B9A6F2; --accent-ink: #1B1026; --accent-soft: #3A2852; --violet: #9C86E6; --mint: #80CCC0;
+    --good: #5FCB8A; --good-soft: #17341F; --warn: #E6B04A; --warn-soft: #3A2E10; --bad: #F08A80; --bad-soft: #3D1B18;
+    --focus: #9C86E6; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1B1026; --surface: #261833; --surface-2: #2F1F3E; --fg: #F2EDF7; --muted: #B7AAC7; --line: #45335A;
+  --accent: #B9A6F2; --accent-ink: #1B1026; --accent-soft: #3A2852; --violet: #9C86E6; --mint: #80CCC0;
+  --good: #5FCB8A; --good-soft: #17341F; --warn: #E6B04A; --warn-soft: #3A2E10; --bad: #F08A80; --bad-soft: #3D1B18;
+  --focus: #9C86E6; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1000px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+p { margin: 0; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+.intro { padding: 28px 0 16px; display: grid; gap: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; font-weight: 500; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 500; letter-spacing: -.015em; color: var(--accent); }
+.promise { background: linear-gradient(110deg, #45265B 0%, #45265B 55%, #7B62CE 100%); color: #FFFFFF; border-radius: 12px; padding: 16px 18px; display: grid; gap: 10px; }
+.promise .pl { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.promise ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.promise li { font-family: var(--font-display); font-weight: 700; font-size: 18px; line-height: 1.2; display: flex; gap: 8px; align-items: flex-start; }
+.promise li::before { color: var(--mint); content: "✓"; font-family: var(--font-body); font-size: 15px; line-height: 1.4; }
+.tablerow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.tablerow label { font-weight: 600; font-size: 14px; }
+.tablerow input { flex: 1 1 220px; max-width: 360px; }
+
+.stepbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 0; display: grid; gap: 8px; }
+.stepbar > * { min-width: 0; max-width: 100%; }
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.stepchip { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 7px 10px; text-align: left; cursor: pointer; font: inherit; min-width: 0; display: grid; gap: 1px; }
+.stepchip .n { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: .05em; }
+.stepchip .t { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.stepchip[data-done="true"] { border-color: var(--good); }
+.stepchip[data-done="true"] .n { color: var(--good); }
+.stepchip[data-now="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.barrow { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.status { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 13px; color: var(--muted); }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: var(--surface); color: var(--fg); white-space: nowrap; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+.pill[data-tone="good"] { background: var(--good-soft); border-color: transparent; color: var(--good); }
+.pill[data-tone="good"] i { background: var(--good); }
+.pill[data-tone="warn"] { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+.pill[data-tone="warn"] i { background: var(--warn); }
+.pill[data-tone="bad"] { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
+.pill[data-tone="bad"] i { background: var(--bad); }
+.clock { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 13px; }
+.clock .lbl { color: var(--muted); }
+.clock b { font-family: var(--font-mono); font-size: 19px; font-weight: 500; min-width: 3.2ch; font-variant-numeric: tabular-nums; }
+.clock[data-over="true"] { border-color: var(--bad); background: var(--bad-soft); }
+.clock[data-over="true"] b { color: var(--bad); }
+
+main { display: grid; gap: 18px; padding-top: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 16px; scroll-margin-top: 170px; min-width: 0; }
+.cardhead { display: grid; gap: 6px; }
+.cardhead .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; justify-content: space-between; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 700; }
+.time { font-family: var(--font-mono); font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+.why { color: var(--muted); font-size: 14px; max-width: 72ch; }
+.why b { color: var(--fg); font-weight: 600; }
+.sub { display: grid; gap: 12px; padding-top: 14px; border-top: 1px dashed var(--line); }
+
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.field { display: grid; gap: 5px; min-width: 0; align-content: start; }
+.field.full { grid-column: 1 / -1; }
+.field > label, .legend { font-size: 13px; font-weight: 600; }
+.hint { font-size: 12.5px; color: var(--muted); }
+input[type="text"], input[type="date"], select, textarea { font: inherit; color: var(--fg); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%; min-width: 0; }
+textarea { resize: vertical; min-height: 60px; line-height: 1.4; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+.btn { appearance: none; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 8px 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.small { padding: 5px 10px; font-size: 13px; }
+.btn.big { padding: 12px 20px; font-size: 16px; }
+.btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.btn[data-armed="true"] { background: var(--bad); border-color: var(--bad); color: #fff; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { appearance: none; font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); border-radius: 999px; padding: 5px 11px; cursor: pointer; text-align: left; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+
+/* first gate */
+.gate { border: 3px solid var(--violet); border-radius: 14px; padding: 18px; display: grid; gap: 14px; background: var(--accent-soft); }
+.gate .gl { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.gate h3 { font-size: clamp(22px, 3.4vw, 30px); font-weight: 800; }
+.gate .gq { font-size: 15px; }
+.gatebtns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gatebtns button { appearance: none; font: inherit; cursor: pointer; text-align: left; color: var(--fg); background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
+.gatebtns button b { font-family: var(--font-display); font-size: 18px; }
+.gatebtns button span { font-size: 12.5px; color: var(--muted); }
+.gatebtns button[aria-pressed="true"][data-g="yes"] { border-color: var(--good); background: var(--good-soft); }
+.gatebtns button[aria-pressed="true"][data-g="unsure"] { border-color: var(--warn); background: var(--warn-soft); }
+.gatebtns button[aria-pressed="true"][data-g="no"] { border-color: var(--bad); background: var(--bad-soft); }
+.flag { padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid transparent; }
+.flag[data-tone="warn"] { background: var(--warn-soft); }
+.flag[data-tone="bad"] { background: var(--bad-soft); }
+.flag[data-tone="good"] { background: var(--good-soft); }
+.flag b { font-weight: 600; }
+
+/* evidence widget */
+.ev { display: grid; gap: 6px; padding: 10px 12px; border-radius: 8px; background: var(--surface); border: 1px dashed var(--line); }
+.ev .evl { font-size: 13px; font-weight: 600; }
+.ev .evrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ev .evrow input { flex: 1 1 200px; padding: 7px 10px; font-size: 14px; }
+.ev button { appearance: none; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 2px solid var(--line); background: var(--surface-2); color: var(--fg); border-radius: 999px; padding: 4px 11px; }
+.ev button[aria-pressed="true"][data-k="checked"] { border-color: var(--good); background: var(--good-soft); }
+.ev button[aria-pressed="true"][data-k="assumed"] { border-color: var(--warn); background: var(--warn-soft); }
+
+.callout { padding: 12px 14px; border-radius: 8px; background: var(--surface-2); border-left: 4px solid var(--accent); font-size: 14px; display: grid; gap: 4px; }
+.callout b { font-weight: 600; }
+.tests { display: grid; gap: 8px; }
+.test { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); cursor: pointer; }
+.test input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+.test:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.suggest { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); font-size: 14px; }
+.impacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.impact { appearance: none; font: inherit; text-align: left; cursor: pointer; color: var(--fg); background: var(--surface-2); border: 2px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 6px; min-width: 0; align-content: start; }
+.impact .lvl { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+.impact .what { font-size: 13.5px; }
+.impact .rule { font-size: 12.5px; font-family: var(--font-mono); color: var(--muted); border-top: 1px dashed var(--line); padding-top: 6px; }
+.impact[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.impact[aria-pressed="true"] .lvl::after { content: "  selected"; font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+
+.lenses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.lens { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 12px; background: var(--surface-2); min-width: 0; align-content: start; }
+.lens .core { font-weight: 500; }
+.role { border: 1px dashed var(--accent); border-radius: 8px; padding: 9px 11px; font-size: 13.5px; background: var(--surface); }
+.role .rl { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 2px; }
+.stmt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.stmt:first-child { border-top: 0; padding-top: 0; }
+.seg { display: grid; grid-template-columns: repeat(3, 58px); gap: 4px; }
+.seg button { appearance: none; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--fg); background: var(--surface); border: 2px solid var(--line); border-radius: 6px; padding: 4px 0; }
+.seg button[aria-pressed="true"][data-a="y"] { border-color: var(--good); background: var(--good-soft); }
+.seg button[aria-pressed="true"][data-a="u"] { border-color: var(--warn); background: var(--warn-soft); }
+.seg button[aria-pressed="true"][data-a="n"] { border-color: var(--bad); background: var(--bad-soft); }
+.sugrow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; color: var(--muted); }
+.rate { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.rate button { appearance: none; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--fg); background: var(--surface); border: 2px solid var(--line); border-radius: 8px; padding: 7px 6px; display: flex; gap: 6px; align-items: center; justify-content: center; text-align: center; min-width: 0; line-height: 1.25; }
+.rate button i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.rate button[data-r="good"] i { background: var(--good); }
+.rate button[data-r="warn"] i { background: var(--warn); border-radius: 2px; transform: rotate(45deg); }
+.rate button[data-r="bad"] i { background: var(--bad); border-radius: 2px; }
+.rate button[aria-pressed="true"][data-r="good"] { border-color: var(--good); background: var(--good-soft); }
+.rate button[aria-pressed="true"][data-r="warn"] { border-color: var(--warn); background: var(--warn-soft); }
+.rate button[aria-pressed="true"][data-r="bad"] { border-color: var(--bad); background: var(--bad-soft); }
+.box { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--surface-2); display: grid; gap: 12px; }
+.box.heart { border: 2px solid var(--accent); }
+.result { border: 2px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; background: var(--surface-2); }
+.result[data-tone="good"] { border-color: var(--good); background: var(--good-soft); }
+.result[data-tone="warn"] { border-color: var(--warn); background: var(--warn-soft); }
+.result[data-tone="bad"] { border-color: var(--bad); background: var(--bad-soft); }
+.result .rt { font-family: var(--font-display); font-weight: 700; font-size: 19px; }
+.result .rd { font-size: 14px; }
+
+/* safeguards */
+.sgs { display: grid; gap: 10px; }
+.sg { border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 8px; padding: 12px; background: var(--surface-2); display: grid; gap: 10px; }
+.sg[data-sgtone="bad"] { border-left-color: var(--bad); }
+.sg[data-sgtone="check"] { border-left-color: var(--accent); }
+.sg .sghead { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+.sg .tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.sg .sgfields { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.sg .sgfields label { font-size: 12px; font-weight: 600; color: var(--muted); display: grid; gap: 3px; min-width: 0; }
+.sg .sgfields input { padding: 7px 9px; font-size: 14px; }
+.empty { color: var(--muted); font-size: 14px; }
+.decs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dec { appearance: none; font: inherit; text-align: left; cursor: pointer; color: var(--fg); background: var(--surface-2); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
+.dec b { font-family: var(--font-display); font-size: 17px; }
+.dec span { font-size: 13px; color: var(--muted); }
+.dec[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.dec .sugg { font-family: var(--font-mono); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+.discuss { display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 14px; }
+.discuss .dl { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+.reviewline { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.reviewline b { color: var(--fg); font-weight: 500; }
+
+/* share and submit */
+.share { border: 2px solid var(--accent); border-radius: 12px; padding: 18px; display: grid; gap: 10px; background: var(--surface); }
+.share dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; font-size: 17px; }
+.share dt { font-weight: 600; color: var(--muted); font-size: 14px; padding-top: 3px; }
+.share dd { margin: 0; overflow-wrap: anywhere; }
+.share dd.missing { color: var(--muted); font-style: italic; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.checks li::before { content: "○  "; color: var(--muted); }
+.checks li[data-ok="true"]::before { content: "✓  "; color: var(--good); font-weight: 700; }
+.submitted { font-size: 14px; font-weight: 600; color: var(--good); }
+.toast { font-size: 13px; font-weight: 600; color: var(--good); min-height: 1.4em; }
+#summaryText { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; min-height: 200px; }
+details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.note { font-size: 13px; color: var(--muted); max-width: 75ch; }
+footer { padding-top: 6px; display: grid; gap: 6px; }
+
+@media (max-width: 760px) {
+  .grid2, .lenses, .impacts, .decs { grid-template-columns: minmax(0, 1fr); }
+  .promise ul { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .promise li { font-size: 16px; }
+  .gatebtns { grid-template-columns: minmax(0, 1fr); }
+  .card { padding: 16px; scroll-margin-top: 140px; }
+  .stmt { grid-template-columns: minmax(0, 1fr); }
+  .seg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sg .sgfields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sg .sgfields label:first-child { grid-column: 1 / -1; }
+  .share dl { grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: 16px; }
+  .share dd { margin-bottom: 8px; }
+  .stepbar { padding: 8px 0; gap: 6px; }
+  .steps { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
+  .stepchip { flex: none; min-width: 88px; padding: 5px 9px; }
+  .stepchip .t { font-size: 13px; }
+  .clock { padding: 4px 8px; gap: 4px 8px; }
+  .clock b { font-size: 16px; }
+  .clock .btn { padding: 3px 8px; font-size: 12px; }
+  .status .opt { display: none; }
+}
+@media (max-width: 460px) { .rate { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) { .btn, .impact, .rate button, .test, .chip, .seg button, .dec, .gatebtns button { transition: border-color .15s, background-color .15s; } }
+.gas-show { display: none; } html.gas .gas-show { display: inline; } html.gas .gas-hide { display: none; }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <div class="eyebrow">B Lab · Beyond Summit 2026 · Resilient by Nature</div>
+    <h1>AI Governance Workshop Canvas</h1>
+    <div class="promise">
+      <span class="pl">In the next 25 minutes, your table leaves with</span>
+      <ul>
+        <li>One AI use assessed</li>
+        <li>One decision about what happens next</li>
+        <li>One action with an owner</li>
+      </ul>
+    </div>
+    <div class="tablerow">
+      <label for="table">Your table</label>
+      <input type="text" id="table" data-k="table" placeholder="e.g. Table 4 or your table's name" autocomplete="off">
+      <span class="hint">Shown on the big screen when you submit.</span>
+    </div>
+  </header>
+
+  <nav class="stepbar" aria-label="Steps">
+    <div class="steps" id="steps">
+      <button class="stepchip" type="button" data-go="s1" data-i="0"><span class="n">STEP 1</span><span class="t">Pick one use</span></button>
+      <button class="stepchip" type="button" data-go="s2" data-i="1"><span class="n">STEP 2</span><span class="t">Impact</span></button>
+      <button class="stepchip" type="button" data-go="s3" data-i="2"><span class="n">STEP 3</span><span class="t">Four lenses</span></button>
+      <button class="stepchip" type="button" data-go="s4" data-i="3"><span class="n">STEP 4</span><span class="t">Decide</span></button>
+      <button class="stepchip" type="button" data-go="s5" data-i="4"><span class="n">FINISH</span><span class="t">Share and submit</span></button>
+    </div>
+    <div class="barrow">
+      <div class="clock" id="clock" data-over="false">
+        <span class="lbl" id="clkLabel">Step 1</span><b id="clkTime">4:00</b>
+        <button class="btn small" id="clkStart" type="button">Start</button>
+        <button class="btn small" id="clkReset" type="button">Reset</button>
+        <button class="btn small" id="clkNext" type="button">Next step</button>
+      </div>
+      <div class="status" aria-live="polite">
+        <span>Need AI? <span class="pill" id="stGate" data-tone="warn"><i></i><span>not answered</span></span></span>
+        <span class="opt">Impact: <span class="pill" id="stImpact" data-tone=""><i></i><span>Not assessed</span></span></span>
+        <span class="opt">Lenses: <span class="pill" id="stLens" data-tone=""><i></i><span>0 of 4</span></span></span>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- STEP 1 -->
+    <section class="card" id="s1">
+      <div class="cardhead">
+        <div class="row"><h2>Step 1. Pick one AI use</h2><span class="time">4 min</span></div>
+        <p class="why"><b>Why:</b> Going deep on one real use teaches more than skimming several. Go round the table, hear each person's AI use, then pick one to assess together.</p>
+      </div>
+      <div class="field">
+        <label for="use">Which AI use will your table assess?</label>
+        <input type="text" id="use" data-k="use" placeholder="e.g. Chatbot that answers customer questions" autocomplete="off">
+        <span class="hint">Stuck? Tap an idea.</span>
+        <div class="chips" id="ideas"></div>
+      </div>
+
+      <div class="gate" id="gateCard">
+        <span class="gl">First gate · answer this before anything else</span>
+        <h3>Do we need AI for this at all?</h3>
+        <p class="gq">Could a regular search, a template or a simple rule do the job? If so, you may not need AI here, and you avoid its cost and footprint.</p>
+        <div class="gatebtns" role="group" aria-label="Do we need AI for this at all?">
+          <button type="button" data-g="yes" aria-pressed="false"><b>Yes</b><span>AI clearly adds something a simpler tool can't</span></button>
+          <button type="button" data-g="unsure" aria-pressed="false"><b>Unsure</b><span>We haven't compared it with simpler options</span></button>
+          <button type="button" data-g="no" aria-pressed="false"><b>No</b><span>A search, template or simple rule would do</span></button>
+        </div>
+        <div data-ev="gate"></div>
+        <div class="flag" id="gateFlag" data-tone="warn"></div>
+      </div>
+
+      <div class="sub">
+        <h3>Describe the use</h3>
+        <span class="hint">Describe types of data only. Don't enter names or other personal details of customers or staff anywhere on this canvas.</span>
+        <div class="grid2">
+          <div class="field full"><label for="what">What does the AI do? (one sentence)</label><input type="text" id="what" data-k="what" placeholder="e.g. Drafts first replies to customer support emails" autocomplete="off"></div>
+          <div class="field full"><label for="gain">Intended benefit: what do we hope to gain, and who benefits?</label><input type="text" id="gain" data-k="gain" placeholder="e.g. Faster answers for customers. Support team spends time on harder cases." autocomplete="off"></div>
+          <div class="field"><label for="vendor">Tool or vendor</label><input type="text" id="vendor" data-k="vendor" autocomplete="off"></div>
+          <div class="field"><label for="dataIn">What data goes into it?</label><input type="text" id="dataIn" data-k="dataIn" placeholder="Types only, e.g. customer emails" autocomplete="off"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="card" id="s2">
+      <div class="cardhead">
+        <div class="row"><h2>Step 2. Judge the potential impact</h2><span class="time">4 min</span></div>
+        <p class="why"><b>Guiding question:</b> Who is affected if this goes wrong, and can they push back? Tick every statement that is true.</p>
+      </div>
+      <div class="callout">
+        <span><b>This is a workshop judgment about potential harm.</b> It is not a legal classification and not an approval.</span>
+        <span>Context changes the rating. Here is an example of changing context: a chatbot answering opening-hours questions is probably low impact, while the same chatbot advising customers in financial difficulty is high.</span>
+      </div>
+      <div class="tests" id="tests"></div>
+      <div class="tools"><button class="chip" type="button" id="noneApply" aria-pressed="false">None of these apply</button></div>
+      <div class="suggest" aria-live="polite"><span id="suggestText"></span><button class="btn small" type="button" id="applySuggest">Use this level</button></div>
+      <div class="field">
+        <span class="legend" id="impactLegend">Your impact level. Choose one.</span>
+        <div class="impacts" role="group" aria-labelledby="impactLegend">
+          <button class="impact" type="button" data-impact="low" aria-pressed="false"><span class="lvl">Low</span><span class="what">Affects only the person using it. Easy to undo. No personal data.</span><span class="rule">Step 3 optional.</span></button>
+          <button class="impact" type="button" data-impact="medium" aria-pressed="false"><span class="lvl">Medium</span><span class="what">Affects colleagues or customers in limited ways, or uses some personal data.</span><span class="rule">Do Step 3.</span></button>
+          <button class="impact" type="button" data-impact="high" aria-pressed="false"><span class="lvl">High</span><span class="what">Affects people's jobs, rights, money or access, or runs with little human review.</span><span class="rule">Full Step 3.</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="card" id="s3">
+      <div class="cardhead">
+        <div class="row"><h2>Step 3. Look through four lenses</h2><span class="time">10 min</span></div>
+        <p class="why"><b>Hands-on:</b> Each person takes one role card and speaks as that person. Answer the statements in their voice, then rate the lens together. The suggested rating is a starting point; the table decides.</p>
+      </div>
+      <div class="callout"><span><b>Role cards help you find the right questions.</b> They don't replace asking the people affected. Note who you still need to ask; you'll name them in Step 4.</span></div>
+      <div class="flag" id="lowBanner" data-tone="good" hidden>You judged this use low impact, so this step is optional. Rate the lenses anyway if the table wants to.</div>
+      <div class="lenses" id="lenses"></div>
+      <div class="box heart">
+        <h3>Transparency test</h3>
+        <div class="field"><label>Would we be comfortable telling customers and staff exactly how we use AI here?</label>
+          <div class="seg" id="trSeg"><button type="button" data-tr="y" data-a="y" aria-pressed="false">Yes</button><button type="button" data-tr="u" data-a="u" aria-pressed="false">Unsure</button><button type="button" data-tr="n" data-a="n" aria-pressed="false">No</button></div>
+          <span class="hint">If not, ask why not. That is usually where the real concern sits.</span></div>
+        <div class="field"><label for="premortem">Pre-mortem: a year from now, this use made the news for the wrong reasons. What happened?</label><textarea id="premortem" data-k="premortem" rows="2"></textarea></div>
+      </div>
+      <div class="result" id="result" data-tone="" aria-live="polite"><div class="rt" id="resultTitle"></div><div class="rd" id="resultText"></div></div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="card" id="s4">
+      <div class="cardhead">
+        <div class="row"><h2>Step 4. Decide what happens next</h2><span class="time">7 min</span></div>
+        <p class="why"><b>Why:</b> a concern without an owner tends to be forgotten. Turn each concern from Step 3 into a safeguard someone will act on, then decide.</p>
+        <p class="why"><b>How to use the 7 minutes:</b> spend most of it on the three blue <b>Discuss together</b> boxes. The other fields take a few seconds each once you've talked.</p>
+      </div>
+
+      <div class="box">
+        <h3>A. Turn concerns into safeguards</h3>
+        <div class="discuss"><span class="dl">Discuss together · about 3 min</span><span>Take your amber and red lenses one at a time. Ask: what would have to change for this concern to be acceptable? Agree one safeguard for each, and who at your company would own it. If the table disagrees, note both views.</span></div>
+        <p class="hint">Each amber or red lens, and an unsure or assumed first gate, gets a row. Pick a safeguard from the suggestions or write your own, and name the role that owns it. Add as many as you need. Your first row is your table's first action: put the most urgent one first.</p>
+        <div class="tools" id="sgAdd"></div>
+        <div class="sgs" id="sgList"></div>
+        <div class="tools"><button class="btn" type="button" data-addsg="">+ Add another safeguard</button></div>
+        <datalist id="sgSuggest"></datalist>
+      </div>
+
+      <div class="box">
+        <h3>B. Decision: what happens to this AI use next?</h3>
+        <div class="decs" role="group" aria-label="Decision">
+          <button class="dec" type="button" data-dec="go" aria-pressed="false"><span class="sugg" hidden>Suggested</span><b>Go</b><span>Use it as it is. Nothing material to fix today.</span></button>
+          <button class="dec" type="button" data-dec="conditions" aria-pressed="false"><span class="sugg" hidden>Suggested</span><b>Go with conditions</b><span>Use it only once the safeguards above are in place.</span></button>
+          <button class="dec" type="button" data-dec="pilot" aria-pressed="false"><span class="sugg" hidden>Suggested</span><b>Pilot first</b><span>Try it small, gather the evidence, then decide.</span></button>
+          <button class="dec" type="button" data-dec="stop" aria-pressed="false"><span class="sugg" hidden>Suggested</span><b>Do not proceed</b><span>Stop this use, or don't start it.</span></button>
+        </div>
+        <div class="grid2">
+          <div class="field full discuss"><span class="dl">Discuss together · about 1 min</span><span>Who in your company would actually sign this off today? If nobody at the table knows, that is a governance gap worth naming.</span></div>
+          <div class="field"><label for="decider">Who has the authority to say yes?</label>
+            <select id="decider" data-k="decider"><option value="">Choose</option><option value="An individual">An individual</option><option value="A team">A team</option><option value="Leadership">Leadership</option><option value="The board">The board</option></select>
+            <span class="hint" id="deciderHint">This is who you take your assessment to. Your table recommends; they decide.</span></div>
+          <div class="field"><label for="ask">Who do we still need to ask?</label><input type="text" id="ask" data-k="ask" placeholder="e.g. Support team, a few customers, works council" autocomplete="off"><span class="hint">The real people behind your role cards.</span></div>
+          <div class="field full"><label for="unsure">What are we still unsure about, and who can find out?</label><input type="text" id="unsure" data-k="unsure" placeholder="e.g. Where the vendor stores chat logs. Ask the vendor." autocomplete="off"></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>C. Review</h3>
+        <div class="grid2">
+          <div class="field full discuss"><span class="dl">Discuss together · about 1 min</span><span>What would you see, hear or measure that should make you pause this use? Choose a signal someone would actually notice, not a general worry.</span></div>
+          <div class="field full"><label for="stop">Stop signal: which one signal would make us pause or review this use?</label><input type="text" id="stop" data-k="stop" placeholder="Pick one below or write your own" autocomplete="off"><div class="chips" id="stopChips"></div></div>
+          <div class="field"><label for="reviewMonths">Review in</label><select id="reviewMonths" data-k="reviewMonths"><option value="">Choose</option><option value="6">6 months</option><option value="12">12 months</option></select><span class="reviewline" id="reviewLine"></span></div>
+          <div class="field"><label for="reviewOwner">Who owns the review?</label><input type="text" id="reviewOwner" data-k="reviewOwner" placeholder="A role or first name" autocomplete="off"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINISH -->
+    <section class="card" id="s5">
+      <div class="cardhead">
+        <div class="row"><h2>Share and submit</h2></div>
+        <p class="why">Read this out if your table is asked to share. Then submit it so it appears on the big screen.</p>
+      </div>
+      <div class="share" aria-live="polite">
+        <dl id="shareList"></dl>
+        <div class="tools"><button class="btn small" type="button" id="copyShare">Copy share-out</button></div>
+      </div>
+      <div class="box">
+        <h3>Before you submit</h3>
+        <ul class="checks" id="checks"></ul>
+        <div class="tools">
+          <a class="btn primary big" id="submitBtn" href="#" target="_blank" rel="noopener">Submit our assessment</a>
+          <span class="submitted" id="submittedLine"></span>
+        </div>
+        <p class="hint" id="submitHint">Opens a new tab that confirms receipt. Submitting again replaces your table's earlier entry.</p>
+        <div class="flag" id="submitHelp" data-tone="warn" hidden><b class="gas-hide">Didn't see "Received, thanks" in the new tab?</b><b class="gas-show">That didn't go through.</b> <span class="gas-hide">Close it and press Submit once more.</span><span class="gas-show">Check your connection and press Submit again.</span> If it still fails, copy the link below and send it to your facilitator, or read your share-out aloud instead.
+          <div class="tools" style="margin-top:8px"><button class="btn small" type="button" id="copySubmitLink">Copy submission link</button></div></div>
+        <p class="hint">Your answers go to the facilitators' sheet and appear on the big screen in the room. Leave out names of customers or staff and anything confidential.</p>
+      </div>
+      <details>
+        <summary>Full summary to keep</summary>
+        <div class="field" style="margin-top:10px"><textarea id="summaryText" readonly aria-label="Full summary"></textarea></div>
+        <div class="tools" style="margin-top:8px"><button class="btn" type="button" id="copySummary">Copy full summary</button></div>
+      </details>
+      <div class="tools">
+        <span class="toast" id="toast" role="status"></span>
+        <button class="btn small" type="button" id="startOver">Start a new assessment</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="note">This canvas supports a discussion. Ratings are workshop judgments about potential harm, not legal classifications or approvals. Ask a qualified advisor about GDPR and EU AI Act obligations, and take high-impact uses to leadership or the board.</p>
+    <p class="note">Your answers are kept in this browser until you submit. Clearing your browser data removes them.</p>
+    <p class="note">Based on the AI Governance Canvas from the "AI and Governance: From Compliance to Corporate Accountability" breakout at Beyond Summit 2026.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  /* Address of the facilitators' Google Apps Script web app. Leave empty to disable submitting. */
+  function fetchRunner() {
+    var ok = function () {}, bad = function () {};
+    var r = { withSuccessHandler: function (f) { ok = f; return r; }, withFailureHandler: function (f) { bad = f; return r; },
+      saveSubmission: function (p) {
+        var parts = Object.keys(p).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(p[k]); });
+        var url = SUBMIT_URL + (SUBMIT_URL.indexOf("?") >= 0 ? "&" : "?") + parts.join("&");
+        var done = false, t = setTimeout(function () { if (!done) { done = true; bad(new Error("timeout")); } }, 20000);
+        fetch(url, { method: "GET", mode: "no-cors", credentials: "omit", cache: "no-store", redirect: "follow" })
+          .then(function () { if (!done) { done = true; clearTimeout(t); ok("ok"); } }, function (e) { if (!done) { done = true; clearTimeout(t); bad(e); } });
+      } };
+    return r;
+  }
+  var GAS = (typeof google !== "undefined" && google.script && google.script.run) ? google.script.run : (window.fetch ? { withSuccessHandler: function (f) { return fetchRunner().withSuccessHandler(f); } } : null);
+  var gasFail = "", gasBusy = false;
+  if (GAS) document.documentElement.classList.add("gas");
+  var SUBMIT_URL = "https://script.google.com/macros/s/AKfycbzKzegwTKvfc_9zudZ50Bl8NEXwiHLT7GHIgLW12P2zuSKfPx6DvDZe2HiM0Wzd5wSz/exec";
+  var STORE = "ai-gov-workshop-v3";
+
+  /* ---------- content ---------- */
+  var IDEAS = ["Customer service chatbot", "CV screening", "Marketing copy", "Meeting transcription", "Supplier data analysis", "Staff using personal AI accounts", "Pricing suggestions"];
+  var TESTS = [
+    ["pd", "It touches personal or sensitive data."],
+    ["undo", "A mistake would be hard to notice or undo."],
+    ["unaware", "The people affected don't know AI is involved."],
+    ["noexit", "Affected people can't opt out or appeal."],
+    ["rights", "It affects people's jobs, rights, money or access."],
+    ["nohuman", "It runs with little or no human review."]
+  ];
+  var LENSES = [
+    { id: "workers", name: "Workers", core: "How does this change work for our people?", roleName: "a colleague",
+      role: "I'm a colleague whose tasks this will change.",
+      st: [["wk1", "I know about this use, and I had a say in it."],
+           ["wk2", "It doesn't monitor, rank or score me."],
+           ["wk3", "My skills and role are supported, with training or a plan for tasks that change."],
+           ["wk4", "I know which AI tools I'm allowed to use for this, and under what rules."]] },
+    { id: "customers", name: "Customers and communities", core: "Who outside the company is affected, and can they push back?", roleName: "someone affected",
+      role: "I'm a customer, applicant or neighbour affected by this, and I'm not in the room.",
+      st: [["cu1", "I know when AI is involved."],
+           ["cu2", "I can reach a human, push back or appeal."],
+           ["cu3", "Someone has checked that I'm treated as fairly as anyone else."],
+           ["cu4", "My data stays where I'm told it does, and the vendor can't train on it."]] },
+    { id: "env", name: "Environment", core: "What is the footprint, and do we need AI for this at all?", roleName: "nature",
+      role: "I speak for nature and future generations.",
+      st: [["en1", "I'm convinced AI is needed here: a search, template or simple rule wouldn't do the job."],
+           ["en2", "The model is no bigger than the job needs."],
+           ["en3", "I know where it runs and what energy powers it."],
+           ["en4", "It's used on purpose, not by default for every task."]] },
+    { id: "gov", name: "Governance", core: "Does this fit our mission, values and legal commitments?", roleName: "the accountable person",
+      role: "I'm the person accountable if this goes wrong, in front of the board or the press.",
+      st: [["go1", "I can explain how this fits our purpose and values."],
+           ["go2", "A person reviews the output before it affects anyone."],
+           ["go3", "I've checked the basics: vendor terms, data protection (GDPR) and the EU AI Act."],
+           ["go4", "A named senior person, possibly me, is accountable for this use."]] }
+  ];
+  var SG_SUGGEST = ["Narrow the scope", "Add human review before output is used", "Tell people it is AI", "Let people opt out or appeal", "Use a smaller or greener model", "Change vendor or hosting", "Pilot with a small group first", "Check the vendor's terms and data storage", "Ask the people affected", "Stop using AI for this"];
+  var STOPS = ["Complaints about wrong or unfair outputs go up", "The vendor changes its terms, hosting or data use", "Staff tell us they feel monitored", "An error reaches a customer or applicant", "Use grows beyond what we agreed"];
+  var RATE = { good: "No material concern identified today", warn: "Needs a safeguard", bad: "Stop or rethink" };
+  var RATE_SHORT = { good: "No material concern", warn: "Needs a safeguard", bad: "Stop or rethink" };
+  var IMPACT = { low: "Low", medium: "Medium", high: "High" };
+  var GATE = { yes: "Yes, AI clearly adds something", unsure: "Unsure", no: "No, a simpler tool would do" };
+  var DEC = { go: "Go", conditions: "Go with conditions", pilot: "Pilot first", stop: "Do not proceed" };
+  var EVK = { checked: "Checked", assumed: "Assumed" };
+  var EV_ITEMS = [["gate", "First gate"]];
+  var EV_NAME = {}; EV_ITEMS.forEach(function (e) { EV_NAME[e[0]] = e[1]; });
+
+  /* ---------- state ---------- */
+  function uid() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function blank() {
+    return { id: uid(), table: "", use: "", what: "", gain: "", vendor: "", dataIn: "", gate: "",
+      tests: {}, testsNone: false, impact: "", q: {}, lenses: { workers: { r: "", n: "" }, customers: { r: "", n: "" }, env: { r: "", n: "" }, gov: { r: "", n: "" } },
+      ev: {}, transp: "", premortem: "", sgs: [], decision: "", decider: "", ask: "", unsure: "",
+      faWhat: "", faOwner: "", faDue: "", stop: "", reviewMonths: "", reviewOwner: "", submittedAt: "" };
+  }
+  var d = blank();
+  try { var raw = localStorage.getItem(STORE); if (raw) { var o = JSON.parse(raw); if (o && o.id) d = Object.assign(blank(), o); } } catch (e) {}
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {} }
+
+  function $(id) { return document.getElementById(id); }
+  function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function one(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
+  function fmtDate(iso) { if (!iso) return ""; var t = new Date(iso + "T12:00:00"); return isNaN(t) ? iso : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
+
+  /* ---------- logic ---------- */
+  function suggestImpact() {
+    var n = Object.keys(d.tests).filter(function (k) { return d.tests[k]; }).length;
+    if (!n && !d.testsNone) return "";
+    if (d.tests.rights || d.tests.nohuman || n >= 3) return "high";
+    return n ? "medium" : "low";
+  }
+  function lensSuggest(l) {
+    var a = 0, n = 0, u = 0;
+    l.st.forEach(function (s) { var v = d.q[s[0]]; if (v) { a++; if (v === "n") n++; if (v === "u") u++; } });
+    if (!a) return { r: "", text: "Answer the statements to see a suggested rating." };
+    var r = n >= 3 ? "bad" : (n || u) ? "warn" : "good";
+    return { r: r, text: "Suggested: " + RATE[r] + " (" + n + " No, " + u + " Unsure" + (l.st.length - a ? ", " + (l.st.length - a) + " open" : "") + ")" };
+  }
+  function lensStats() {
+    var c = { good: 0, warn: 0, bad: 0, none: 0 }, bad = [], warn = [];
+    LENSES.forEach(function (l) { var r = d.lenses[l.id].r; if (!r) c.none++; else { c[r]++; if (r === "bad") bad.push(l.name); if (r === "warn") warn.push(l.name); } });
+    return { c: c, bad: bad, warn: warn };
+  }
+  function assumed() { return EV_ITEMS.filter(function (e) { return d.ev[e[0]] && d.ev[e[0]].k === "assumed"; }).map(function (e) { return e[0]; }); }
+  function outcome() {
+    var s = lensStats(), c = s.c, extra = "";
+    if (d.gate === "no") extra += " Your first gate said a simpler tool may do the job.";
+    if (d.gate === "unsure") extra += " You're unsure AI is needed at all: make checking that an action.";
+    if (assumed().length) extra += " Your first gate answer is an assumption: checking it becomes a safeguard in Step 4.";
+    if (!d.impact) return { tone: "", title: "Judge the impact first", text: "Complete Step 2 to see how much scrutiny this use needs." + extra, sug: "" };
+    if (d.impact === "low" && c.none === 4) return { tone: "good", title: "Low impact: note it and review once a year", text: "Step 3 is optional for low impact uses." + extra, sug: "go" };
+    if (c.none) return { tone: "", title: "Rate the remaining lenses", text: c.none + " of 4 lenses still need a rating." + extra, sug: "" };
+    if (c.bad) return { tone: "bad", title: "Pause and fix before going further", text: "Stop or rethink: " + s.bad.join(", ") + "." + extra, sug: "stop" };
+    if (c.warn >= 2) return { tone: "warn", title: "Go with conditions", text: "Needs a safeguard: " + s.warn.join(", ") + ". Turn these into safeguards in Step 4." + extra, sug: "conditions" };
+    if (c.warn === 1) return { tone: "warn", title: "Go with a safeguard", text: "Needs a safeguard: " + s.warn.join(", ") + ". Add it in Step 4." + extra, sug: "conditions" };
+    return { tone: "good", title: "No material concern identified today", text: "Go ahead, and still set a review date." + extra, sug: "go" };
+  }
+  function biggestConcern() {
+    var order = ["bad", "warn"];
+    for (var i = 0; i < order.length; i++) {
+      var hits = LENSES.filter(function (l) { return d.lenses[l.id].r === order[i]; });
+      if (!hits.length) continue;
+      var l = hits.filter(function (h) { return one(d.lenses[h.id].n); })[0] || hits[0], x = d.lenses[l.id];
+      return l.name + (one(x.n) ? ": " + one(x.n) : " (" + RATE[x.r].toLowerCase() + ")");
+    }
+    if (d.gate === "no" || d.gate === "unsure") return "Whether AI is needed at all";
+    if (lensStats().c.none < 4) return "No material concern identified today";
+    return "";
+  }
+  function firstAction() {
+    var s = d.sgs.filter(function (x) { return one(x.what); })[0]; /* first safeguard row = first action */
+    return s ? { what: one(s.what), owner: one(s.owner) } : null;
+  }
+  function actionText(a) { if (!a) return ""; return (a.owner || "Owner not named yet") + ": " + a.what; }
+  function reviewDate() {
+    if (!d.reviewMonths) return "";
+    var t = new Date(); t.setMonth(t.getMonth() + parseInt(d.reviewMonths, 10));
+    return t.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  }
+  function evText(key) { var e = d.ev[key]; if (!e || (!e.k && !one(e.n))) return ""; return (e.k ? EVK[e.k] : "Not marked") + (one(e.n) ? ": " + one(e.n) : ""); }
+
+  /* ---------- builders ---------- */
+  function evWidget(host, key) {
+    host.className = "ev";
+    host.appendChild(el("span", "evl", "What supports this answer?"));
+    var row = el("div", "evrow");
+    [["checked", "We checked it"], ["assumed", "We're assuming"]].forEach(function (k) {
+      var b = el("button", "", k[1]); b.type = "button"; b.setAttribute("data-evk", key); b.setAttribute("data-k", k[0]); b.setAttribute("aria-pressed", "false"); row.appendChild(b);
+    });
+    var inp = document.createElement("input"); inp.type = "text"; inp.id = "ev-" + key; inp.setAttribute("data-evn", key); inp.placeholder = "e.g. read the vendor terms, asked the support team"; inp.autocomplete = "off"; inp.setAttribute("aria-label", "What supports this answer: " + EV_NAME[key]);
+    row.appendChild(inp); host.appendChild(row);
+  }
+  function build() {
+    IDEAS.forEach(function (i) { var b = el("button", "chip", i); b.type = "button"; b.setAttribute("data-idea", i); $("ideas").appendChild(b); });
+    TESTS.forEach(function (t) {
+      var lab = el("label", "test"), cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "t-" + t[0]; cb.setAttribute("data-test", t[0]);
+      lab.appendChild(cb); lab.appendChild(el("span", "", t[1])); $("tests").appendChild(lab);
+    });
+    LENSES.forEach(function (l) {
+      var art = el("article", "lens"); art.setAttribute("data-lens", l.id);
+      art.appendChild(el("h3", "", l.name)); art.appendChild(el("p", "core", l.core));
+      var role = el("div", "role"); role.appendChild(el("span", "rl", "Role card: speak as " + l.roleName)); role.appendChild(document.createTextNode(l.role)); art.appendChild(role);
+      var list = el("div", "");
+      l.st.forEach(function (s) {
+        var row = el("div", "stmt"); row.appendChild(el("span", "", s[1]));
+        var seg = el("div", "seg"); seg.setAttribute("role", "group");
+        [["y", "Yes"], ["u", "Unsure"], ["n", "No"]].forEach(function (a) { var b = el("button", "", a[1]); b.type = "button"; b.setAttribute("data-q", s[0]); b.setAttribute("data-a", a[0]); b.setAttribute("aria-pressed", "false"); seg.appendChild(b); });
+        row.appendChild(seg); list.appendChild(row);
+      });
+      art.appendChild(list);
+      var sg = el("div", "sugrow"); var st = el("span", ""); st.setAttribute("data-sugtext", l.id); sg.appendChild(st);
+      var ub = el("button", "btn small", "Use suggestion"); ub.type = "button"; ub.setAttribute("data-sug", l.id); sg.appendChild(ub); art.appendChild(sg);
+      var rate = el("div", "rate"); rate.setAttribute("role", "group"); rate.setAttribute("aria-label", l.name + " rating");
+      ["good", "warn", "bad"].forEach(function (r) { var b = el("button", ""); b.type = "button"; b.setAttribute("data-r", r); b.setAttribute("aria-pressed", "false"); b.appendChild(document.createElement("i")); b.appendChild(document.createTextNode(RATE[r])); rate.appendChild(b); });
+      art.appendChild(rate);
+      var f = el("div", "field"), lab = el("label", "", "Main concern, in one line"); lab.setAttribute("for", "n-" + l.id);
+      var ta = document.createElement("input"); ta.type = "text"; ta.id = "n-" + l.id; ta.setAttribute("data-note", l.id); ta.autocomplete = "off"; f.appendChild(lab); f.appendChild(ta); art.appendChild(f);
+      $("lenses").appendChild(art);
+    });
+    qsa("[data-ev]").forEach(function (h) { evWidget(h, h.getAttribute("data-ev")); });
+    SG_SUGGEST.forEach(function (s) { var o = document.createElement("option"); o.value = s; $("sgSuggest").appendChild(o); });
+    STOPS.forEach(function (s) { var b = el("button", "chip", s); b.type = "button"; b.setAttribute("data-stop", s); $("stopChips").appendChild(b); });
+  }
+
+  /* ---------- render ---------- */
+  function setPressed(sel, fn) { qsa(sel).forEach(function (b) { b.setAttribute("aria-pressed", String(!!fn(b))); }); }
+  function pill(id, tone, text) { var p = $(id); p.setAttribute("data-tone", tone); p.lastChild.textContent = text; }
+  function fillForm() {
+    qsa("[data-k]").forEach(function (e) { e.value = d[e.getAttribute("data-k")] || ""; });
+    qsa("[data-test]").forEach(function (e) { e.checked = !!d.tests[e.getAttribute("data-test")]; });
+    qsa("[data-note]").forEach(function (e) { e.value = d.lenses[e.getAttribute("data-note")].n || ""; });
+    qsa("[data-evn]").forEach(function (e) { var x = d.ev[e.getAttribute("data-evn")]; e.value = (x && x.n) || ""; });
+    renderSgs(); refresh();
+  }
+  function refresh() {
+    setPressed("[data-g]", function (b) { return d.gate === b.getAttribute("data-g"); });
+    setPressed("[data-impact]", function (b) { return d.impact === b.getAttribute("data-impact"); });
+    setPressed("[data-q]", function (b) { return d.q[b.getAttribute("data-q")] === b.getAttribute("data-a"); });
+    setPressed("[data-tr]", function (b) { return d.transp === b.getAttribute("data-tr"); });
+    setPressed("[data-dec]", function (b) { return d.decision === b.getAttribute("data-dec"); });
+    setPressed("[data-evk]", function (b) { var x = d.ev[b.getAttribute("data-evk")]; return x && x.k === b.getAttribute("data-k"); });
+    setPressed("[data-idea]", function (b) { return one(d.use) === b.getAttribute("data-idea"); });
+    $("noneApply").setAttribute("aria-pressed", String(!!d.testsNone));
+    qsa("[data-lens]").forEach(function (art) {
+      var k = art.getAttribute("data-lens"), l = LENSES.filter(function (x) { return x.id === k; })[0];
+      qsa("[data-r]", art).forEach(function (b) { b.setAttribute("aria-pressed", String(d.lenses[k].r === b.getAttribute("data-r"))); });
+      var sg = lensSuggest(l); art.querySelector("[data-sugtext]").textContent = sg.text;
+      art.querySelector("[data-sug]").hidden = !sg.r || d.lenses[k].r === sg.r;
+    });
+
+    // gate
+    var gf = $("gateFlag");
+    if (d.gate === "yes") { gf.setAttribute("data-tone", "good"); gf.textContent = "Good. Keep going, and say what supports that answer."; }
+    else if (d.gate === "no") { gf.setAttribute("data-tone", "bad"); gf.textContent = "A simpler tool may do the job. Consider stopping here, or write down why AI is still needed. This stays flagged at the top."; }
+    else if (d.gate === "unsure") { gf.setAttribute("data-tone", "warn"); gf.textContent = "Unsure is an honest answer. It stays flagged at the top, and finding out becomes an action in Step 4."; }
+    else { gf.setAttribute("data-tone", "warn"); gf.textContent = "Not answered yet. Answer this before you describe the use."; }
+    pill("stGate", d.gate === "yes" ? "good" : d.gate === "no" ? "bad" : "warn", d.gate === "yes" ? "Yes" : d.gate === "no" ? "No" : d.gate === "unsure" ? "Unsure" : "not answered");
+
+    // impact
+    var sug = suggestImpact();
+    $("suggestText").textContent = sug ? "Based on your ticks, the suggested level is " + IMPACT[sug] + ". You decide." : "Tick the statements that are true, or choose None of these apply, to see a suggestion.";
+    $("applySuggest").hidden = !sug || d.impact === sug;
+    pill("stImpact", d.impact === "high" ? "bad" : d.impact === "medium" ? "warn" : d.impact === "low" ? "good" : "", d.impact ? IMPACT[d.impact] : "Not assessed");
+    $("lowBanner").hidden = d.impact !== "low";
+
+    var s = lensStats(), rated = 4 - s.c.none;
+    pill("stLens", s.c.bad ? "bad" : (rated === 4 && s.c.warn) ? "warn" : rated === 4 ? "good" : "", rated + " of 4");
+
+    var o = outcome();
+    $("result").setAttribute("data-tone", o.tone); $("resultTitle").textContent = o.title; $("resultText").textContent = o.text;
+    qsa(".dec").forEach(function (b) { b.querySelector(".sugg").hidden = b.getAttribute("data-dec") !== o.sug; });
+    $("deciderHint").textContent = (d.impact === "high" ? "High impact: leadership or the board. " : d.impact === "medium" ? "Medium impact: a team or leadership. " : d.impact === "low" ? "Low impact: an individual or team. " : "") + "This is who you take your assessment to. Your table recommends; they decide.";
+    var rd = reviewDate(); $("reviewLine").textContent = ""; if (rd) { $("reviewLine").appendChild(document.createTextNode("Review by ")); $("reviewLine").appendChild(el("b", "", rd)); }
+
+    renderSgAdd(); renderShare(); renderSubmit();
+    var done = { s1: !!(one(d.use) && d.gate), s2: !!d.impact, s3: rated === 4 || (d.impact === "low"), s4: !!(d.decision && firstAction()), s5: !!d.submittedAt };
+    qsa(".stepchip").forEach(function (c) { c.setAttribute("data-done", String(!!done[c.getAttribute("data-go")])); });
+    $("summaryText").value = summary();
+  }
+
+  /* safeguards */
+  function sgNeeds() {
+    var needs = [];
+    LENSES.forEach(function (l) { var r = d.lenses[l.id].r; if (r === "warn" || r === "bad") needs.push({ key: l.id, label: l.name, tone: r, note: one(d.lenses[l.id].n) }); });
+    if (d.gate === "unsure" || d.gate === "no") needs.push({ key: "gate", label: "First gate", tone: "check", note: "Check whether AI is needed at all" });
+    if (d.gate === "yes" && assumed().length) needs.push({ key: "gate", label: "First gate", tone: "check", note: "Check that AI is really needed" });
+    return needs.filter(function (n) { return !d.sgs.some(function (s) { return s.forKey === n.key; }); });
+  }
+  function renderSgAdd() {
+    var box = $("sgAdd"); box.textContent = "";
+    var needs = sgNeeds();
+    needs.forEach(function (n) { var b = el("button", "btn small", "+ Safeguard for " + n.label); b.type = "button"; b.setAttribute("data-addsg", n.key); box.appendChild(b); });
+  }
+  function renderSgs() {
+    var list = $("sgList"); list.textContent = "";
+    if (!d.sgs.length) { list.appendChild(el("p", "empty", "No safeguards yet. Amber and red lenses show up as buttons above, or add your own below.")); return; }
+    d.sgs.forEach(function (s, i) {
+      var row = el("div", "sg"); row.setAttribute("data-sgtone", s.tone || "warn");
+      var head = el("div", "sghead"); head.appendChild(el("span", "tag", "For: " + (s.label || "General") + (s.note ? " · " + s.note : "")));
+      var rm = el("button", "btn small", "Remove"); rm.type = "button"; rm.setAttribute("data-rmsg", String(i)); head.appendChild(rm); row.appendChild(head);
+      var f = el("div", "sgfields");
+      [["what", "Safeguard", "text", "Pick from the list or write your own"], ["owner", "Owner (a role, not a name)", "text", "e.g. Head of support"]].forEach(function (c) {
+        var lab = el("label", "", c[1]); var inp = document.createElement("input"); inp.type = c[2]; inp.id = "sg" + i + "-" + c[0];
+        inp.setAttribute("data-sgi", String(i)); inp.setAttribute("data-sgf", c[0]); inp.value = s[c[0]] || ""; if (c[3]) inp.placeholder = c[3]; inp.autocomplete = "off";
+        if (c[0] === "what") inp.setAttribute("list", "sgSuggest");
+        lab.appendChild(inp); f.appendChild(lab);
+      });
+      row.appendChild(f); list.appendChild(row);
+    });
+  }
+
+  /* share and submit */
+  function shareRows() {
+    var fa = firstAction();
+    return [["We assessed", one(d.use) || one(d.what)], ["Intended benefit", one(d.gain)], ["Biggest concern", biggestConcern()], ["Decision", d.decision ? DEC[d.decision] + (d.decider ? " · " + d.decider + " decides" : "") : ""], ["Who does what", actionText(fa)]];
+  }
+  function renderShare() {
+    var dl = $("shareList"); dl.textContent = "";
+    shareRows().forEach(function (r) { dl.appendChild(el("dt", "", r[0])); var dd = el("dd", r[1] ? "" : "missing", r[1] || "Not filled in yet"); dl.appendChild(dd); });
+  }
+  function shareText() { return shareRows().map(function (r) { return r[0] + ": " + (r[1] || "-"); }).join("\n"); }
+  function params() {
+    var c = function (v) { return one(v).slice(0, 400); };
+    var lens = function (k) { var x = d.lenses[k]; return x.r ? RATE_SHORT[x.r] + (one(x.n) ? ": " + one(x.n) : "") : ""; };
+    var flags = TESTS.filter(function (t) { return d.tests[t[0]]; }).map(function (t) { return t[1].replace(/\.$/, ""); });
+    var sgs = d.sgs.filter(function (s) { return one(s.what); }).map(function (s) { return one(s.what) + " (owner: " + (one(s.owner) || "not named") + ")"; });
+    return { id: d.id, table: c(d.table), ai_use: c(d.use || d.what), what: c(d.what), benefit: c(d.gain), vendor: c(d.vendor), data_in: c(d.dataIn),
+      gate: d.gate ? GATE[d.gate] : "", gate_basis: c(evText("gate")),
+      impact: d.impact ? IMPACT[d.impact] : "Not assessed", impact_flags: c(d.testsNone ? "None of these apply" : flags.join("; ")),
+      workers: c(lens("workers")), customers: c(lens("customers")), environment: c(lens("env")), governance: c(lens("gov")),
+      biggest_concern: c(biggestConcern()), transparency: d.transp ? { y: "Yes", u: "Unsure", n: "No" }[d.transp] : "", premortem: c(d.premortem),
+      safeguards: sgs.join(" ; ").slice(0, 900), decision: d.decision ? DEC[d.decision] : "", decider: c(d.decider), ask: c(d.ask), unsure: c(d.unsure),
+      stop: c(d.stop), review: d.reviewMonths ? d.reviewMonths + " months (by " + reviewDate() + ")" : "", review_owner: c(d.reviewOwner) };
+  }
+  function renderSubmit() {
+    var fa = firstAction();
+    var items = [["Table name", one(d.table)], ["One AI use", one(d.use || d.what)], ["First gate answered", d.gate], ["Impact judged", d.impact], ["Decision", d.decision], ["A safeguard with an owner", fa && fa.owner]];
+    var ul = $("checks"); ul.textContent = "";
+    items.forEach(function (it) { var li = el("li", "", it[0]); li.setAttribute("data-ok", String(!!it[1])); ul.appendChild(li); });
+    var a = $("submitBtn");
+    if (!SUBMIT_URL) {
+      a.setAttribute("aria-disabled", "true"); a.removeAttribute("href");
+      $("submitHint").textContent = "Submitting isn't switched on yet. Your facilitator will tell you when it is. You can still copy your share-out.";
+    } else {
+      var q = params(), parts = Object.keys(q).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(q[k]); });
+      a.href = SUBMIT_URL + (SUBMIT_URL.indexOf("?") >= 0 ? "&" : "?") + parts.join("&");
+      a.removeAttribute("aria-disabled");
+      var missing = items.filter(function (it) { return !it[1]; }).length;
+      $("submitHint").textContent = (missing ? missing + " item" + (missing > 1 ? "s are" : " is") + " still open. You can submit anyway and resubmit later. " : "") + (GAS ? "Sends your answers straight to the big screen. " : "Opens a new tab that confirms receipt. ") + "Submitting again replaces your table's earlier entry.";
+    }
+    $("submittedLine").textContent = d.submittedAt ? "Submitted at " + d.submittedAt : "";
+    $("submitHelp").hidden = GAS ? !gasFail : !d.submittedAt;
+    if (GAS) { a.textContent = gasBusy ? "Sending…" : (d.submittedAt ? "Submit again" : "Submit our assessment"); a.removeAttribute("target"); }
+  }
+  function summary() {
+    var L = ["AI GOVERNANCE WORKSHOP CANVAS" + (one(d.table) ? " · " + one(d.table) : ""), ""];
+    shareRows().forEach(function (r) { L.push(r[0] + ": " + (r[1] || "-")); });
+    L.push("", "First gate (need AI?): " + (d.gate ? GATE[d.gate] : "not answered") + (evText("gate") ? " [" + evText("gate") + "]" : ""));
+    L.push("What the AI does: " + (one(d.what) || "-"), "Tool: " + (one(d.vendor) || "-") + " · Data in: " + (one(d.dataIn) || "-"));
+    L.push("Impact: " + (d.impact ? IMPACT[d.impact] : "Not assessed") + " (workshop judgment, not a legal classification)");
+    LENSES.forEach(function (l) { var x = d.lenses[l.id]; L.push(l.name + ": " + (x.r ? RATE[x.r] : "not rated") + (one(x.n) ? " - " + one(x.n) : "")); });
+    L.push("Transparency test: " + (d.transp ? { y: "Yes", u: "Unsure", n: "No" }[d.transp] : "-"), "Pre-mortem: " + (one(d.premortem) || "-"));
+    L.push("", "SAFEGUARDS"); if (!d.sgs.length) L.push("-");
+    d.sgs.forEach(function (s) { L.push("- " + (one(s.what) || "(not named)") + " · owner: " + (one(s.owner) || "-")); });
+    L.push("", "Decision: " + (d.decision ? DEC[d.decision] : "-"), "Who can say yes: " + (d.decider || "-"), "Still to ask: " + (one(d.ask) || "-"), "Unsure about: " + (one(d.unsure) || "-"));
+    L.push("Stop signal: " + (one(d.stop) || "-"), "Review: " + (reviewDate() || "-") + " · owner: " + (one(d.reviewOwner) || "-"));
+    return L.join("\n");
+  }
+
+  var toastT;
+  function toast(m) { $("toast").textContent = m; clearTimeout(toastT); toastT = setTimeout(function () { $("toast").textContent = ""; }, 3500); }
+  function copy(text, ok) {
+    function fb() { var t = $("summaryText"); t.closest("details").open = true; t.value = text; t.focus(); t.select(); toast("Copy was blocked. The text is selected: press Ctrl+C or Cmd+C."); }
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(ok); }, fb); else fb(); } catch (e) { fb(); }
+  }
+
+  /* ---------- clock ---------- */
+  var DUR = [4, 4, 10, 7, 0], CLK = ["Step 1 · Pick", "Step 2 · Impact", "Step 3 · Lenses", "Step 4 · Decide", "Share and submit"], clk = { i: 0, left: 240, end: 0, t: null };
+  function clkRender() {
+    $("clkLabel").textContent = CLK[clk.i];
+    $("clkTime").textContent = Math.floor(clk.left / 60) + ":" + String(clk.left % 60).padStart(2, "0");
+    $("clock").setAttribute("data-over", String(clk.left === 0 && DUR[clk.i] > 0));
+    $("clkStart").textContent = clk.t ? "Pause" : "Start";
+    qsa(".stepchip").forEach(function (c) { c.setAttribute("data-now", String(parseInt(c.getAttribute("data-i"), 10) === clk.i)); });
+  }
+  function clkSet(i) { if (clk.t) { clearInterval(clk.t); clk.t = null; } clk.i = i; clk.left = DUR[i] * 60; clkRender(); }
+  function clkToggle() {
+    if (clk.t) { clearInterval(clk.t); clk.t = null; clkRender(); return; }
+    if (clk.left <= 0) return;
+    clk.end = Date.now() + clk.left * 1000;
+    clk.t = setInterval(function () { clk.left = Math.max(0, Math.round((clk.end - Date.now()) / 1000)); if (clk.left === 0) { clearInterval(clk.t); clk.t = null; } clkRender(); }, 500);
+    clkRender();
+  }
+  function scrollTo(id) { var e = $(id); if (!e) return; var red = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; e.scrollIntoView({ behavior: red ? "auto" : "smooth", block: "start" }); }
+
+  /* ---------- events ---------- */
+  document.addEventListener("input", function (e) {
+    var t = e.target; if (!t.hasAttribute) return;
+    if (t.hasAttribute("data-k")) d[t.getAttribute("data-k")] = t.value;
+    else if (t.hasAttribute("data-note")) d.lenses[t.getAttribute("data-note")].n = t.value;
+    else if (t.hasAttribute("data-test")) { d.tests[t.getAttribute("data-test")] = t.checked; if (t.checked) d.testsNone = false; }
+    else if (t.hasAttribute("data-evn")) { var k = t.getAttribute("data-evn"); d.ev[k] = d.ev[k] || { k: "", n: "" }; d.ev[k].n = t.value; }
+    else if (t.hasAttribute("data-sgi")) { d.sgs[+t.getAttribute("data-sgi")][t.getAttribute("data-sgf")] = t.value; }
+    else return;
+    save(); refresh();
+  });
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("button, a") : null; if (!t) return;
+    if (t.id === "submitBtn") {
+      if (!SUBMIT_URL) { e.preventDefault(); return; }
+      if (GAS) {
+        e.preventDefault(); if (gasBusy) return;
+        gasBusy = true; gasFail = ""; refresh();
+        GAS.withSuccessHandler(function () {
+          gasBusy = false; d.submittedAt = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); save(); refresh();
+          toast("Received, thanks. Your table is on the big screen.");
+        }).withFailureHandler(function (err) {
+          gasBusy = false; gasFail = String((err && err.message) || err || "error"); refresh();
+        }).saveSubmission(params());
+        return;
+      }
+      d.submittedAt = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); save();
+      setTimeout(refresh, 0); return;
+    }
+    if (t.tagName === "A") return;
+    var a;
+    if ((a = t.getAttribute("data-go"))) { scrollTo(a); clkSet(parseInt(t.getAttribute("data-i"), 10)); return; }
+    if ((a = t.getAttribute("data-idea"))) { d.use = a; $("use").value = a; save(); refresh(); return; }
+    if ((a = t.getAttribute("data-g"))) { d.gate = d.gate === a ? "" : a; save(); refresh(); return; }
+    if ((a = t.getAttribute("data-impact"))) { d.impact = a; save(); refresh(); return; }
+    if ((a = t.getAttribute("data-q"))) { var v = t.getAttribute("data-a"); d.q[a] = d.q[a] === v ? "" : v; save(); refresh(); return; }
+    if ((a = t.getAttribute("data-r"))) { var k = t.closest("[data-lens]").getAttribute("data-lens"); d.lenses[k].r = d.lenses[k].r === a ? "" : a; save(); refresh(); return; }
+    if ((a = t.getAttribute("data-sug"))) { var l = LENSES.filter(function (x) { return x.id === a; })[0], sg = lensSuggest(l); if (sg.r) { d.lenses[a].r = sg.r; save(); refresh(); } return; }
+    if ((a = t.getAttribute("data-tr"))) { d.transp = d.transp === a ? "" : a; save(); refresh(); return; }
+    if ((a = t.getAttribute("data-dec"))) { d.decision = d.decision === a ? "" : a; save(); refresh(); return; }
+    if ((a = t.getAttribute("data-evk"))) { var kk = t.getAttribute("data-k"); d.ev[a] = d.ev[a] || { k: "", n: "" }; d.ev[a].k = d.ev[a].k === kk ? "" : kk; save(); refresh(); return; }
+    if (t.hasAttribute("data-addsg")) {
+      var key = t.getAttribute("data-addsg"), need = sgNeeds().filter(function (n) { return n.key === key; })[0];
+      d.sgs.push({ forKey: key || "", label: need ? need.label : "General", tone: need ? need.tone : "warn", note: need ? need.note : "", what: need && need.tone === "check" ? need.note : "", owner: "" });
+      save(); renderSgs(); refresh();
+      var inp = $("sg" + (d.sgs.length - 1) + "-what"); if (inp) inp.focus();
+      return;
+    }
+    if (t.hasAttribute("data-rmsg")) { d.sgs.splice(+t.getAttribute("data-rmsg"), 1); save(); renderSgs(); refresh(); return; }
+    if ((a = t.getAttribute("data-stop"))) { d.stop = a; $("stop").value = a; save(); refresh(); return; }
+    switch (t.id) {
+      case "noneApply": d.testsNone = !d.testsNone; if (d.testsNone) d.tests = {}; save(); fillForm(); return;
+      case "applySuggest": var s2 = suggestImpact(); if (s2) { d.impact = s2; save(); refresh(); } return;
+      case "copyShare": copy(shareText(), "Share-out copied."); return;
+      case "copySubmitLink": copy($("submitBtn").href || "", "Submission link copied."); return;
+      case "copySummary": copy(summary(), "Summary copied."); return;
+      case "clkStart": clkToggle(); return;
+      case "clkReset": clkSet(clk.i); return;
+      case "clkNext": var n = Math.min(clk.i + 1, 4); clkSet(n); scrollTo(["s1", "s2", "s3", "s4", "s5"][n]); return;
+      case "startOver":
+        if (t.getAttribute("data-armed") !== "true") { t.setAttribute("data-armed", "true"); t.textContent = "Tap again to clear everything"; setTimeout(function () { t.removeAttribute("data-armed"); t.textContent = "Start a new assessment"; }, 4000); return; }
+        var tbl = d.table; d = blank(); d.table = tbl; save(); fillForm(); window.scrollTo(0, 0); t.removeAttribute("data-armed"); t.textContent = "Start a new assessment"; return;
+    }
+  });
+
+  build(); fillForm(); clkRender();
+})();
+</script>
+
+</body></html>
